@@ -1,6 +1,6 @@
 ---
 name: wchat-task-briefing
-description: Use when writing the task text for a wchat run (exec --task-file) or choosing which provider to hand it to - the briefing rules that keep a web-chat executor on task, and the measured per-provider traps (DeepSeek, ChatGPT, MiMo, Qwen, Gemini, Grok, Z.ai, Kimi) that make a well-meant brief fail.
+description: Use when writing the task text for a wchat run (exec --task-file) or choosing which provider to hand it to - the briefing rules that keep a web-chat executor on task, and the measured per-provider traps (DeepSeek, ChatGPT, MiMo, MiniMax, Qwen, Gemini, Grok, Z.ai, Kimi) that make a well-meant brief fail.
 ---
 
 # Briefing a wchat executor
@@ -8,7 +8,7 @@ description: Use when writing the task text for a wchat run (exec --task-file) o
 A wchat run is a model in a chat web page, reaching the workspace only through
 the ops it asks for. This skill collects the briefing practices and the dated
 provider-specific limits observed on real runs (webchat-agent project,
-September 2026). Observations are not guarantees: sites change, and an
+September-October 2026). Observations are not guarantees: sites change, and an
 anecdote is marked as one.
 
 ## Which provider
@@ -16,7 +16,9 @@ anecdote is marked as one.
 The order in which to try providers is each project's decision: follow the
 project's own team/roster file, and ask the user before changing it. This
 skill does not set it. Do not dispatch to a provider the user has put on hold
-(currently Kimi, MiMo and MiniMax, for this user).
+(currently Kimi, for this user). MiMo and MiniMax were reopened and their
+basic chat and c2c file-read flows verified on 2026-10-22. This does not
+change a project's own provider roster or establish reliability for long runs.
 
 ## Rules for every provider
 
@@ -109,13 +111,19 @@ Results over either limit go as an attached file, or with `--no-upload`
 
 ## Per-provider notes
 
-**MiniMax** (`agent.minimax.io`, wchat 0.15.0+) — on hold for this user (2026-09-29): after the first turn
-the site's UI often sticks on "Processing" with Stop shown and polls `/resume` forever although the server has
-finished the turn; the next turn goes to `/queue` or is not tracked, and wchat waits silently until its timeout.
-Do not dispatch until the user reopens it. Uses the General agent,
-M3.1-Flash-Preview by default (`--model flash`); also `m3`, `m2.7`,
-`m2.7-highspeed`. Open General once in the signed-in wchat browser before the
-first run. Clear chat preserves the source history and gives each run its own
+**MiniMax** (`agent.minimax.io`, wchat 0.15.0+) — reopened on 2026-10-22.
+Use wchat main at `f3bb36c` or newer and run `wchat models refresh minimax`;
+that day's menu offers `m3.1-flash` (default, alias `flash`, label
+**M3.1-Flash (Free)**) and `m3`. The old Flash-Preview ID is retired. wchat
+now reselects the model in old sessions, tracks queue requests on both hosts,
+and waits for queued page answers in both CLI wait paths. A new task and a
+follow-up reading a workspace file completed successfully. This does not
+prove every Processing stall is resolved or revalidate long runs and uploads.
+An explicit model-registration error is reported as `provider_error`, not an
+output-limit cutoff: refresh/fix the model before starting another run; do not
+resend the task repeatedly. See `wchat-cli-runtime` for recovery details.
+Uses the General agent. Open General once in the signed-in wchat browser before
+the first run. Clear chat preserves the source history and gives each run its own
 conversation. Large prompts are uploaded; the model must read the attachment
 with its own file tool, not ask wchat to read `/workspace/attachments/...`.
 wchat supplies that instruction. Provider Stop is unavailable. Check credits
@@ -152,8 +160,14 @@ literally, which is what you want. It takes procedure just as literally: from
 2026-10-11 a rule about how to read became the whole run (rules 3 and 10). For read-only review, run it on a `git
 clone` in a scratch directory: wchat has no read-only mode.
 
-**MiMo** (Xiaomi MiMo AI Studio) — on hold for this user (2026-09-27) until MiMo
-ships new models: not reliable enough. It has a content filter that checks the prompt
+**MiMo** (Xiaomi MiMo AI Studio) — reopened on 2026-10-22. Use wchat main
+at `f3bb36c` or newer: its new chat endpoint and assistant/reasoning stream
+are handled. MiMo-V2.6-Pro returned a Vietnamese answer and completed a
+follow-up c2c file read. `--model pro|flash` still applies; no
+`--unverified-provider` or `--thinking` is needed. These checks do not
+revalidate uploads or establish long-task reliability. The older filter
+observations below remain relevant when diagnosing refusals.
+It has a content filter that checks the prompt
 AND the model's own output (`event:sensitive_query`, reported by wchat 0.12.1+
 as "MiMo refused the turn (content filter ...)"). Observed 2026-09-26 on two
 runs of the same task: (1) the reply was cut in the middle of the model's

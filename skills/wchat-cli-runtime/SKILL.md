@@ -58,6 +58,13 @@ from 0.12.0 (delivery measured live, inline and as an upload), so `--unverified-
 is no longer needed. It takes `--model pro|flash` (0.11.0+); it has no thinking control,
 so `--thinking` is refused. The free plan has a daily token limit.
 
+MiMo and MiniMax need wchat main at commit `f3bb36c` (2026-10-22) or newer
+for the current sites. The version number alone does not identify these fixes.
+MiMo's new chat endpoint and assistant/reasoning stream are handled there;
+the CLI flags stay the same. Chat, a follow-up, and c2c file reads were
+verified on 2026-10-22. Long coding runs, concurrent runs and uploads were
+not revalidated that day; earlier measurements below keep their dates.
+
 `sakana` (Sakana Chat, chat.sakana.ai) is agent-supported from wchat 0.13.0 (delivery
 measured live, inline and as an upload). `--model fugu-max|namazu` (aliases `max`,
 `fugu`, `namazu`; Fugu Max is the default); no thinking control, so `--thinking` is
@@ -89,7 +96,19 @@ for this use.
 Sign in at `agent.minimax.io` in wchat's browser profile and open the **General**
 agent once. Each new run uses Clear chat to create its own conversation while
 preserving the source history; resumed runs keep their conversation.
-Models: `m3.1-flash` (default, alias `flash`), `m3`, `m2.7`, `m2.7-highspeed`.
+Refresh the account's current model menu before dispatching:
+
+    wchat models refresh minimax
+    wchat models list minimax --json
+
+The menu measured on 2026-10-22 offers `m3.1-flash` (default, alias `flash`,
+label **M3.1-Flash (Free)**, site ID `MiniMax-M3.1-Flash`) and `m3`. Do not
+assume older `m2.7` variants are still offered; use the refreshed list.
+The retired `MiniMax-M3.1-Flash-Preview` ID can remain in an old session
+even while its label looks current. wchat selects the model again before
+every send and stops before sending if that selection fails.
+Queued turns on both MiniMax hosts are tracked, including in the CLI wait
+path with a stop event; queued answers come from the marker-bound page.
 There is no `--thinking`, live draft, or provider Stop support. Runs do not
 check credits before a turn; run `wchat quota minimax` before dispatching
 (wchat 0.16.0+; it opens the account menu in a tab of its own, sends nothing).
@@ -131,8 +150,10 @@ resumes need not repeat the flag.
 
 `--model` and `--thinking` go to `start` as agent options. Only gemini, qwen, zai,
 kimi, mimo, sakana and minimax accept `--model` (`--thinking`: gemini, qwen, zai, kimi); any other provider is refused before
-anything is sent. A model the page does not offer is **not** an error: the run
-uses the page's own model and stderr says `model '<asked>' not available`. Names
+anything is sent. Most adapters fall back to the page's model if a requested
+model is unavailable, with `model '<asked>' not available` on stderr.
+**MiniMax is an exception:** a known model must be selected successfully
+before sending; refresh its model list if selection fails. Names
 match an id, the menu label, the site id, an alias (`pro`, `flash`, `max`) or the
 last word of a label - `wchat models list` shows them. On Gemini the choice is the
 account's default for every tab, so parallel Gemini runs with different models
@@ -215,6 +236,13 @@ directory name does not say which providers are logged in.
   model got the timeout and the output printed before it, and the run went on.
   Only a timeout that leaves a process behind still ends `needs_human`. Older
   wchat stops the run on every shell timeout.
+- **An explicit MiniMax server error is not an output-limit cutoff.** The
+  run ends `incomplete` (exit 5) with `reason: provider_error` in wchat
+  JSON; the recorded error preserves the server code and detail. For
+  `1406010011` / `explicit model is not registered`, update wchat and run
+  `wchat models refresh minimax`. Fix the model selection before starting a
+  new run. Do not repeatedly resend, change thinking, or treat it as a quota
+  refusal. The executor's result command prints the recorded error.
 - **A turn the provider left without a reply is recovered in the run** (wchat
   0.17.0+). When the turn is in the conversation and the page is idle with
   no reply, wchat asks the model for its reply again instead of ending
