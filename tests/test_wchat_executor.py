@@ -383,6 +383,12 @@ class ExecutorContract(unittest.TestCase):
         self.assertEqual(b"Do one thing.\n", base64.b64decode(record["stdin"]))
         self.assertEqual("--json", argv[-1])
 
+    def test_timeout_reaches_run_start_verbatim(self):
+        p = self.exec_task("--", "--timeout", "900")
+        self.assertEqual(0, p.returncode, p.stderr)
+        argv = self.captures("start")[0]["argv"]
+        self.assertEqual(["run", "start", "--timeout", "900"], argv[:4])
+
     def test_model_and_thinking_reach_run_start_verbatim(self):
         p = self.exec_task("--", "--model", "qwen3.8-max", "--thinking", "fast")
         self.assertEqual(0, p.returncode, p.stderr)

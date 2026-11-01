@@ -1,6 +1,6 @@
 ---
 description: Dispatch a coding task to a wchat provider as a background executor, then get woken when it finishes
-argument-hint: '--provider <name> [--workspace <dir>] [--resume <run>] [--max-rounds N] [--session S] [--new] [--on-sleep P] [--model M] [--thinking T] [--unverified-provider] [--no-upload] <task>'
+argument-hint: '--provider <name> [--workspace <dir>] [--resume <run>] [--max-rounds N] [--timeout S] [--session S] [--new] [--on-sleep P] [--model M] [--thinking T] [--unverified-provider] [--no-upload] <task>'
 allowed-tools: Bash, Write, Read
 ---
 
@@ -12,8 +12,15 @@ Dispatch a task to wchat. The provider is mandatory and there is no default.
    **Options come first, the task is everything after them.** Read tokens from
    the start only while each is one of these options:
    - plugin options: `--provider <name>`, `--workspace <dir>`, `--resume <run>`;
-   - agent options: `--max-rounds <N>`, `--session <S>`, `--new`, `--on-sleep <P>`,
-     `--model <M>`, `--thinking <T>`, `--unverified-provider`, `--no-upload`.
+   - agent options: `--max-rounds <N>`, `--timeout <S>`, `--session <S>`, `--new`,
+     `--on-sleep <P>`, `--model <M>`, `--thinking <T>`, `--unverified-provider`,
+     `--no-upload`.
+
+   `--timeout <S>` is wchat's reply inactivity timeout in seconds (default 600;
+   it resets whenever reply data arrives, and each turn is also capped at
+   `max(S, 1800)` seconds). It is not a limit on the whole run, and wchat does
+   not store it with the run: a `--resume` without `--timeout` goes back to
+   600, so repeat it on resume if the run needs it.
 
    The first token that is not one of those options starts the task. From there
    on **everything is task text, verbatim** — including words that look like

@@ -13,7 +13,7 @@ truth for the flags, the statuses, and the traps.
 
 ```
 wchat run start  [--provider P] [--workspace DIR] [--resume RUN] [--max-rounds N]
-                 [--session S] [--new] [--on-sleep {pause,keep,fail}]
+                 [--timeout S] [--session S] [--new] [--on-sleep {pause,keep,fail}]
                  [--model M] [--thinking T] [--no-upload] [--json]
 wchat run status RUN [--json]
 wchat run wait   RUN [--json] [--timeout S]
