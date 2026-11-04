@@ -190,6 +190,7 @@ unverified provider) to stderr, and those are never JSON.
 | `incomplete` | 5 | the run ended without a final answer |
 | `stopped` | 5 | stopped at a safe point |
 | `rate_limited` | 6 | the provider rate-limited the turn |
+| `captcha_required` | 8 | the page showed a human-verification puzzle (Z.ai, wchat after 0.19.2) |
 | (wait timed out) | 7 | still running — **not** a finished run |
 
 The plugin's `wait` exits with the code of `wchat run wait`, so these codes
@@ -229,6 +230,11 @@ directory name does not say which providers are logged in.
     first turn, before any session existed, reports `resumable: true`, but the
     resume fails with `session 'agent-<run>' does not exist`. Dispatch a new
     run with the same task (adding `-- --no-upload` for an upload quota).
+  - `captcha_required` — the provider covered the page with a puzzle only a
+    person can solve, and the turn is held behind it. Not resumable: solving it
+    in wchat's browser can still send that turn, so never resume into that
+    conversation. Offer a new `exec` with another provider. wchat never solves
+    or dismisses the puzzle.
 - **`--resume` carries no new task.** wchat ignores stdin on a resume, so the
   plugin refuses `--resume` combined with a task file.
 - **A shell command with `status: timed out` ran and was stopped at its

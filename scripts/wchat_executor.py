@@ -249,6 +249,12 @@ def wait_run(args):
     elif value.get("status") == "needs_human":
         print("Needs a human to check the conversation first; if you are sure the turn/action had no effect, resume manually: "
               "exec --provider {} --resume {}. Do not re-dispatch.".format(value.get("provider"), args.run))
+    elif value.get("status") == "captcha_required":
+        provider = value.get("provider")
+        print("The {} page is showing a human-verification puzzle and holds the turn; it is not resumable. "
+              "Solving the puzzle in wchat's browser may still send that turn there, so do not resume into "
+              "that conversation. Dispatch the task to another provider with exec when you want. "
+              "Do not re-dispatch on your own.".format(provider or "provider"))
     elif value.get("status") == "rate_limited":
         provider = value.get("provider")
         error = value.get("error")

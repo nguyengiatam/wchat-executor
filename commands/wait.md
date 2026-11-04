@@ -22,12 +22,15 @@ The script prints the final status, the exit code, and the next commands to
 run. Present them as-is. Exit code 7 means the wait timed out while the run was
 still going — that is **not** a finished run; say the run is still running and
 that `wait` or `status` can be called again. Exit code 4 means the run needs a
-human, 6 means the provider rate-limited it, 5 means it was stopped or is
-incomplete, and 1 means it died. Never re-dispatch on your own; show the next
+human, 6 means the provider rate-limited it, 8 means the provider page demanded
+a human-verification puzzle, 5 means it was stopped or is incomplete, and 1
+means it died. Never re-dispatch on your own; show the next
 step the script printed and let the user decide:
 - `stopped`, `retryable` — `exec --provider <same provider> --resume <run>`;
 - `needs_human` — inspect the conversation first; resume only if the turn or
   operation had no effect;
+- `captcha_required` — not resumable; offer a new `exec` with another provider,
+  never a resume into the held conversation;
 - `rate_limited` — follow the line the script printed. `resumable: true`
   (wchat 0.18.1+) means nothing was sent and the run is paused: out of uploads
   ⇒ `exec --provider <same> --resume <run> -- --no-upload`; any other quota ⇒

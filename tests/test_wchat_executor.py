@@ -254,6 +254,15 @@ class ExecutorContract(unittest.TestCase):
         self.assertIn("check the conversation", p.stdout)
         self.assertIn("exec --provider deepseek --resume r123", p.stdout)
 
+    def test_wait_captcha_required_points_to_another_provider(self):
+        self.scenario(wait={"code": 8, "out": {"schema": 1, "run": "r123", "status": "captcha_required",
+                                                "provider": "zai"}})
+        p = self.call("wait", "r123")
+        self.assertEqual(8, p.returncode)
+        self.assertIn("Status: captcha_required", p.stdout)
+        self.assertIn("another provider", p.stdout)
+        self.assertNotIn("--resume", p.stdout)
+
     def test_wait_rate_limited_upload_quota_resumes_with_no_upload(self):
         self.scenario(wait={"code": 6, "out": {
             "schema": 1, "run": "r123", "status": "rate_limited", "provider": "chatgpt",
