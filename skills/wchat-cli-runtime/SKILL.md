@@ -146,6 +146,51 @@ resumes need not repeat the flag.
   ...-character reply instead of an acknowledgement": ChatGPT answered the
   last part. Update wchat to 0.18.2 and resume.
 
+## Plain chat mode (wchat main after 0.19.2)
+
+`--plain` talks to the provider directly: the prompt goes as-is, with **no
+briefing, no c2c operations and no shell**, one turn per call. Use it when you
+want what the site itself produces rather than work in a workspace - for
+example Gemini drawing art for a game. The site's own tools (image generation)
+are allowed here, unlike in agent runs.
+
+Foreground, for a short request (stdout is the reply, stderr names each saved
+file as `wchat: saved <path> (<kind>, <bytes> bytes)`):
+
+```bash
+wchat ask --plain --provider gemini --new --session art --save-files ./assets/art 'Hãy tạo một hình ảnh: ...'
+wchat ask --plain --session art --save-files ./assets/art 'Vẽ lại theo khung vuông 1:1'
+```
+
+Detached through the plugin: put the prompt in the task file and pass the
+options after `--`:
+`exec --provider gemini --task-file <f> -- --plain --new --session art --save-files <dir>`.
+`/wchat-executor:result <run>` then lists `Saved files:`; the JSON field is
+`artifacts: [{path, kind, mime, bytes, width, height, source}]`.
+
+- **The task text is the prompt, verbatim.** Write it as a direct request to
+  the site; the briefing rules in `wchat-task-briefing` are for agent runs. wchat
+  puts its turn marker `[c2c:xxxxxxxx]` on the first line; the site ignores it.
+- **Sessions are plain or agent, never both.** `--plain` on an agent session,
+  or a plain session without `--plain`, is refused (exit 2). An older wchat
+  writing `sessions.json` drops the plain flag, after which a turn without
+  `--plain` would brief the plain conversation: run one wchat version at a time.
+- **`--save-files DIR`** needs `--plain`; it saves the images and files of
+  *this* turn's reply only, never overwrites (`-1`, `-2` suffixes), and a reply
+  without files is not an error. Only Gemini saves files so far; other
+  providers chat in plain mode and print `does not support saving files yet`.
+- **Gemini:** a plain conversation stays in the site's Chat mode (not Tasks), so
+  `--thinking` applies. An image-only reply reads as `[Generated image N]`
+  lines. Files are the full-size PNGs from the reply's download button
+  (measured 2048x2048 and 2752x1536, `source: download`); if that download does
+  not finish, the on-page image (about 1024 px) is copied instead
+  (`source: rendered`). The download setting is browser-wide for a few seconds.
+- **Resume never resends a turn that may have reached the site.** Such a run is
+  refused with "not resent": look at the conversation, then send a new plain
+  turn on the same session.
+- Verified live 2026-12-04: two Gemini turns in one session each saved their
+  own image; a detached plain run via `exec` finished `done` with the image saved.
+
 ## Model and thinking mode (wchat 0.9.0+)
 
 `--model` and `--thinking` go to `start` as agent options. Only gemini, qwen, zai,
@@ -158,9 +203,9 @@ match an id, the menu label, the site id, an alias (`pro`, `flash`, `max`) or th
 last word of a label - `wchat models list` shows them. On Gemini the choice is the
 account's default for every tab, so parallel Gemini runs with different models
 overwrite each other's default (wchat re-selects before every send).
-Gemini runs in the site's Tasks mode on wchat main after 0.19.2 (see
-`wchat-task-briefing`): only `flash` and `argon` exist there and `--thinking`
-is not applied.
+Gemini agent runs use the site's Tasks mode on wchat main after 0.19.2 (see
+`wchat-task-briefing`): on 2026-12-04 only `4-hydrogen` (`flash`) and `4-neon`
+(`neon`, also `pro`) exist there and `--thinking` is not applied. Argon is gone.
 
 ## Parallel runs are normal
 

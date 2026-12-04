@@ -336,6 +336,24 @@ class ExecutorContract(unittest.TestCase):
         self.assertIn("git push origin main: exit: null; status: not run; "
                       "why: refused: publishing is out of scope for this task.", p.stdout)
 
+    def test_result_lists_files_saved_by_a_plain_run(self):
+        self.scenario(result={"out": {"schema": 1, "run": "r123", "status": "done",
+            "git": {"available": False, "error": "run predates fact recording", "bounded": False},
+            "shell": [], "answer": "[Generated image 1]",
+            "artifacts": [{"path": "/art/Gemini_Generated_Image_x.png", "kind": "image",
+                           "mime": "image/png", "bytes": 4072909, "width": 2752, "height": 1536,
+                           "source": "download"}]}})
+        p = self.call("result", "r123")
+        self.assertEqual(0, p.returncode, p.stderr)
+        self.assertIn("Saved files:\n  /art/Gemini_Generated_Image_x.png (image, 2752x1536, "
+                      "4072909 bytes, download)", p.stdout)
+
+    def test_result_without_artifacts_has_no_saved_files_section(self):
+        self.scenario(result={"out": {"schema": 1, "run": "r123", "status": "done",
+            "git": {"available": True, "commits": [], "bounded": True}, "shell": [], "answer": "ok"}})
+        p = self.call("result", "r123")
+        self.assertNotIn("Saved files:", p.stdout)
+
     def test_resume_requires_provider(self):
         p = self.call("exec", "--resume", "r123")
         self.assertEqual(2, p.returncode)

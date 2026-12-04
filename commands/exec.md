@@ -1,6 +1,6 @@
 ---
 description: Dispatch a coding task to a wchat provider as a background executor, then get woken when it finishes
-argument-hint: '--provider <name> [--workspace <dir>] [--resume <run>] [--max-rounds N] [--timeout S] [--session S] [--new] [--on-sleep P] [--model M] [--thinking T] [--unverified-provider] [--no-upload] <task>'
+argument-hint: '--provider <name> [--workspace <dir>] [--resume <run>] [--max-rounds N] [--timeout S] [--session S] [--new] [--on-sleep P] [--model M] [--thinking T] [--unverified-provider] [--no-upload] [--plain] [--save-files <dir>] <task>'
 allowed-tools: Bash, Write, Read
 ---
 
@@ -14,7 +14,12 @@ Dispatch a task to wchat. The provider is mandatory and there is no default.
    - plugin options: `--provider <name>`, `--workspace <dir>`, `--resume <run>`;
    - agent options: `--max-rounds <N>`, `--timeout <S>`, `--session <S>`, `--new`,
      `--on-sleep <P>`, `--model <M>`, `--thinking <T>`, `--unverified-provider`,
-     `--no-upload`.
+     `--no-upload`, `--plain`, `--save-files <dir>`.
+
+   `--plain` makes the run one direct turn: the task text is sent to the site
+   as-is (no briefing, no workspace operations, no shell), and `--save-files
+   <dir>` (only with `--plain`) saves the images and files of the reply. See
+   `wchat-cli-runtime`, "Plain chat mode". Pass `--save-files` an absolute path.
 
    `--timeout <S>` is wchat's reply inactivity timeout in seconds (default 600;
    it resets whenever reply data arrives, and each turn is also capped at

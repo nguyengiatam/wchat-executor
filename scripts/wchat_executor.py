@@ -318,6 +318,21 @@ def result_run(args):
         print("  no shell command records")
     print("Final answer:")
     print(value.get("answer") if value.get("answer") is not None else "no final answer")
+    # wchat plain runs with --save-files list what they saved (wchat main after 0.19.2).
+    artifacts = value.get("artifacts")
+    if isinstance(artifacts, list) and artifacts:
+        print("Saved files:")
+        for item in artifacts:
+            if not isinstance(item, dict):
+                continue
+            details = [str(item.get("kind") or "file")]
+            if item.get("width") and item.get("height"):
+                details.append("{}x{}".format(item["width"], item["height"]))
+            if item.get("bytes") is not None:
+                details.append("{} bytes".format(item["bytes"]))
+            if item.get("source"):
+                details.append(str(item["source"]))
+            print("  {} ({})".format(item.get("path"), ", ".join(details)))
     if value.get("error"):
         print("Recorded error: " + str(value["error"]))
     return 0

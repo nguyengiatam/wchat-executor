@@ -42,6 +42,13 @@ runs on the same provider; nothing else waits.
 Claude can also delegate to the `wchat-executor:wchat-runner` subagent, which
 forwards a task to the runtime.
 
+## Plain chat mode
+
+With wchat main after 0.19.2, `-- --plain` makes a dispatch one direct turn to
+the provider instead of an agent run, and `--save-files <dir>` saves the images
+and files the reply produced (Gemini so far). `result` lists them under
+`Saved files:`. Details: the `wchat-cli-runtime` skill.
+
 ## Why a wrapper
 
 - **The provider is mandatory.** There is no default and no fallback; a

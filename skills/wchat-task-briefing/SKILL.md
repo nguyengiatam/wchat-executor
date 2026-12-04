@@ -194,12 +194,14 @@ file. Keep turns under the inline limit.
 
 **Gemini** — from wchat main after 0.19.2 (commit ff946af) every new Gemini
 conversation runs in the site's Tasks mode ("Nhiệm vụ"); the user found Chat
-mode could barely do the work. Tasks mode offers only Flash and 4 Argon
-(`--model flash` or `argon`; Pro and Flash-Lite fall back to the page's model)
-and has no thinking level, so `--thinking` only prints a warning. If the switch
+mode could barely do the work. Tasks mode offers only 4 Hydrogen and 4 Neon
+on 2026-12-04 (`--model flash`/`hydrogen` or `neon`/`pro`; Argon is gone) and
+has no thinking level, so `--thinking` only prints a warning. If the switch
 cannot be selected the run stops before sending with `gemini page mode failed`.
 A resumed run whose conversation started in Chat mode stays in Chat mode;
-dispatch a new run to get Tasks mode. Argon's quota is small.
+dispatch a new run to get Tasks mode. To have Gemini draw
+images or produce files, do not brief an agent run: use plain mode
+(`wchat-cli-runtime`, "Plain chat mode").
 The model choice is account-wide, so parallel Gemini runs with different
 `--model` values overwrite each other's default (wchat re-selects before every
 send). Refusal `BardErrorInfo [1095]` is reported as `rate_limited`.
