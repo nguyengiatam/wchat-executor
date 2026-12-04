@@ -177,8 +177,12 @@ options after `--`:
   `--plain` would brief the plain conversation: run one wchat version at a time.
 - **`--save-files DIR`** needs `--plain`; it saves the images and files of
   *this* turn's reply only, never overwrites (`-1`, `-2` suffixes), and a reply
-  without files is not an error. Only Gemini saves files so far; other
-  providers chat in plain mode and print `does not support saving files yet`.
+  without files is not an error. Only Gemini saves files so far (its generated
+  images, and files its code tool makes such as a ZIP - ask it to "give me ONE
+  downloadable zip file ... create it with your code tool"); other providers
+  chat in plain mode and print `does not support saving files yet`. A file that
+  could not be saved prints `could not download Gemini file <name>: <reason>`
+  (needs wchat 7ac4c89 or later for code-tool files).
 - **Gemini:** a plain conversation stays in the site's Chat mode (not Tasks), so
   `--thinking` applies. An image-only reply reads as `[Generated image N]`
   lines. Files are the full-size PNGs from the reply's download button
